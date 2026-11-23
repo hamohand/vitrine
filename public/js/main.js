@@ -4,27 +4,140 @@
 (() => {
   'use strict';
 
-  /* Adresse de réception des messages du formulaire (à adapter). */
+  /* Coordonnées de réception des messages du formulaire. */
   const CONTACT_EMAIL = 'mohhamroun@gmail.com';
+  const CONTACT_WHATSAPP = '213560968066';
 
   document.documentElement.classList.remove('no-js');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- Textes dynamiques selon la langue de la page (fr / ar) ---------- */
-  const LANG = document.documentElement.lang === 'ar' ? 'ar' : 'fr';
+  /* ---------- Textes dynamiques selon la langue de la page (fr / ar / en) ---------- */
+  const rawLang = (document.documentElement.lang || 'fr').toLowerCase().slice(0, 2);
+  const LANG = ['fr', 'ar', 'en'].includes(rawLang) ? rawLang : 'fr';
   const RTL = document.documentElement.dir === 'rtl';
   const T = {
     fr: {
       menuOpen: 'Ouvrir le menu',
       menuClose: 'Fermer le menu',
-      formError: 'Merci de compléter les champs obligatoires (nom, courriel valide, message).',
-      formOk: 'Votre messagerie va s\'ouvrir avec le message pré-rempli. Merci !',
+      formError: 'Merci de compléter les champs obligatoires (nom, métier / secteur, courriel valide, message).',
+      formEmailOk: 'Votre messagerie va s\'ouvrir avec le message pré-rempli. Merci !',
+      formWhatsappOk: 'WhatsApp va s\'ouvrir avec votre message prêt à envoyer. Merci !',
+      formCopyOk: 'Message copié dans le presse-papiers. Vous pouvez le coller dans votre messagerie.',
+      formCopyError: 'Copie automatique impossible ici : utilisez l\'envoi par courriel ou WhatsApp.',
+      modes: {
+        projet: {
+          label: 'Décrivez votre projet *',
+          placeholder: 'Quel outil souhaitez-vous créer, quels documents traitez-vous et quelles sont vos contraintes de confidentialité ?',
+        },
+        amelioration: {
+          label: 'Parlez-nous de votre quotidien et de vos documents *',
+          placeholder: 'Décrivez vos tâches répétitives, les documents que vous recevez ou saisissez chaque jour, et ce qui vous fait perdre du temps…',
+        },
+        produit: {
+          label: 'Votre besoin concernant cette solution *',
+          placeholder: 'Demande de démonstration, installation locale, volume estimé ou intégration dans votre logiciel…',
+        },
+      },
+      msg: {
+        prefix: '[Site]',
+        colon: ' : ',
+        sep: ', ',
+        nom: 'Nom',
+        organisation: 'Organisation',
+        metier: 'Métier / secteur',
+        telephone: 'Téléphone / WhatsApp',
+        email: 'Courriel',
+        demarche: 'Démarche',
+        solution: 'Solution',
+        priorites: 'Priorités',
+        modeLabels: {
+          projet: 'Projet sur mesure',
+          amelioration: 'Améliorer mon quotidien métier',
+          produit: 'Solution existante',
+        },
+      },
     },
     ar: {
       menuOpen: 'فتح القائمة',
       menuClose: 'إغلاق القائمة',
-      formError: 'يرجى ملء الحقول الإجبارية (الاسم، بريد إلكتروني صحيح، الرسالة).',
-      formOk: 'سيُفتح بريدكم الإلكتروني مع الرسالة جاهزة. شكرًا!',
+      formError: 'يرجى ملء الحقول الإجبارية (الاسم، المهنة / القطاع، بريد إلكتروني صحيح، الرسالة).',
+      formEmailOk: 'سيُفتح بريدكم الإلكتروني مع الرسالة جاهزة. شكرًا!',
+      formWhatsappOk: 'سيُفتح تطبيق واتساب مع رسالتكم جاهزة للإرسال. شكرًا!',
+      formCopyOk: 'تم نسخ الرسالة. يمكنكم لصقها في بريدكم الإلكتروني.',
+      formCopyError: 'تعذّر النسخ التلقائي هنا: استخدموا الإرسال بالبريد الإلكتروني أو واتساب.',
+      modes: {
+        projet: {
+          label: 'صِفوا مشروعكم *',
+          placeholder: 'ما الأداة التي تودّون إنشاءها، وما الوثائق التي تعالجونها، وما قيود السرّية لديكم؟',
+        },
+        amelioration: {
+          label: 'حدّثونا عن عملكم اليومي ووثائقكم *',
+          placeholder: 'صِفوا المهام المتكرّرة، الوثائق التي تستقبلونها أو تعيدون إدخالها يوميًا، وما يستهلك وقتكم…',
+        },
+        produit: {
+          label: 'حاجتكم بخصوص هذا الحل *',
+          placeholder: 'طلب عرض تجريبي، تثبيت محلي، حجم الاستعمال المتوقع، أو دمجه في برنامجكم…',
+        },
+      },
+      msg: {
+        prefix: '[Site AR]',
+        colon: ': ',
+        sep: '، ',
+        nom: 'الاسم',
+        organisation: 'المؤسسة',
+        metier: 'المهنة / القطاع',
+        telephone: 'الهاتف / واتساب',
+        email: 'البريد الإلكتروني',
+        demarche: 'طبيعة الطلب',
+        solution: 'الحل المعني',
+        priorites: 'الأولويات',
+        modeLabels: {
+          projet: 'مشروع حسب الطلب',
+          amelioration: 'تحسين عملي اليومي',
+          produit: 'أحد منتجاتكم الجاهزة',
+        },
+      },
+    },
+    en: {
+      menuOpen: 'Open menu',
+      menuClose: 'Close menu',
+      formError: 'Please fill in the required fields (name, industry / role, valid email, message).',
+      formEmailOk: 'Your email client will open with the pre-filled message. Thank you!',
+      formWhatsappOk: 'WhatsApp will open with your message ready to send. Thank you!',
+      formCopyOk: 'Message copied to clipboard. You can paste it into your email or message.',
+      formCopyError: 'Automatic copy failed here: please use Email or WhatsApp.',
+      modes: {
+        projet: {
+          label: 'Describe your project *',
+          placeholder: 'What tool do you want to build, which documents do you process, and what are your confidentiality requirements?',
+        },
+        amelioration: {
+          label: 'Tell us about your daily work and documents *',
+          placeholder: 'Describe repetitive tasks, documents your team receives or re-types each day, and what slows you down…',
+        },
+        produit: {
+          label: 'What you need for this product *',
+          placeholder: 'Demo request, on-premise installation, expected volume, or integration into your existing software…',
+        },
+      },
+      msg: {
+        prefix: '[Site EN]',
+        colon: ': ',
+        sep: ', ',
+        nom: 'Name',
+        organisation: 'Organization',
+        metier: 'Industry / role',
+        telephone: 'Phone / WhatsApp',
+        email: 'Email',
+        demarche: 'Request',
+        solution: 'Product',
+        priorites: 'Priorities',
+        modeLabels: {
+          projet: 'Custom project',
+          amelioration: 'Improve my daily workflow',
+          produit: 'Existing product',
+        },
+      },
     },
   }[LANG];
 
@@ -96,7 +209,7 @@
     };
 
     const spawn = () => ({
-      // Les étincelles jaillissent sous le terminal : à droite en français, à gauche en arabe.
+      // Les étincelles jaillissent sous l'aperçu : à droite en français, à gauche en arabe.
       x: w * ((RTL ? 0.10 : 0.55) + Math.random() * 0.35),
       y: h + 10,
       vx: (Math.random() - 0.5) * 1.2,
@@ -146,47 +259,191 @@
     document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
   }
 
-  /* ---------- Formulaire de contact (via le client de messagerie) ---------- */
+  /* ---------- Formulaire de contact guidé (courriel, WhatsApp, copie) ---------- */
   document.querySelectorAll('[data-contact-email]').forEach((a) => {
     a.href = 'mailto:' + CONTACT_EMAIL;
     a.textContent = CONTACT_EMAIL;
   });
 
   const form = document.getElementById('contact-form');
+  if (!form) return;
 
-  /* Liens « data-sujet » : pré-sélectionnent le sujet du formulaire. */
-  document.querySelectorAll('[data-sujet]').forEach((a) => {
+  const fieldProduit = document.getElementById('field-produit');
+  const fieldBesoins = document.getElementById('field-besoins');
+  const labelMessageText = document.getElementById('label-message-text');
+  const messageTextarea = form.elements.message;
+  const selectSujet = form.elements.sujet;
+  const modeInputs = [...form.querySelectorAll('input[name="demarche"]')];
+  const chipInputs = [...form.querySelectorAll('.chip input[type="checkbox"]')];
+  const status = form.querySelector('.form-status');
+  const btnWhatsapp = document.getElementById('btn-whatsapp');
+  const btnCopy = document.getElementById('btn-copy');
+
+  const getCurrentMode = () => {
+    const checked = modeInputs.find((r) => r.checked);
+    return checked ? checked.value : 'projet';
+  };
+
+  const applyMode = (mode, productValue) => {
+    const targetMode = T.modes[mode] ? mode : 'projet';
+    modeInputs.forEach((radio) => {
+      radio.checked = radio.value === targetMode;
+      const optionCard = radio.closest('.mode-option');
+      if (optionCard) optionCard.classList.toggle('is-active', radio.checked);
+    });
+
+    if (fieldProduit) fieldProduit.hidden = targetMode !== 'produit';
+    if (fieldBesoins) fieldBesoins.hidden = targetMode === 'produit';
+
+    if (labelMessageText) labelMessageText.textContent = T.modes[targetMode].label;
+    if (messageTextarea) messageTextarea.placeholder = T.modes[targetMode].placeholder;
+
+    if (productValue && selectSujet) {
+      const opt = [...selectSujet.options].find((o) => o.value === productValue);
+      if (opt) selectSujet.value = opt.value;
+    }
+  };
+
+  modeInputs.forEach((radio) => {
+    radio.addEventListener('change', () => applyMode(radio.value));
+  });
+
+  chipInputs.forEach((checkbox) => {
+    const syncChip = () => {
+      const chip = checkbox.closest('.chip');
+      if (chip) chip.classList.toggle('is-checked', checkbox.checked);
+    };
+    checkbox.addEventListener('change', syncChip);
+    syncChip();
+  });
+
+  /* Liens d'appel à l'action (« data-mode » et « data-sujet ») : pré-configurent le formulaire. */
+  document.querySelectorAll('[data-mode], [data-sujet]').forEach((a) => {
     a.addEventListener('click', () => {
-      const select = form && form.elements.sujet;
-      if (!select) return;
-      // Comparaison sur la valeur (identique en fr et en ar), le libellé affiché étant traduit.
-      const opt = [...select.options].find((o) => o.value === a.dataset.sujet);
-      if (opt) select.value = opt.value;
+      const mode = a.dataset.mode || (a.dataset.sujet ? 'produit' : 'projet');
+      applyMode(mode, a.dataset.sujet);
     });
   });
-  if (form) {
-    const status = form.querySelector('.form-status');
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      let ok = true;
-      form.querySelectorAll('[required]').forEach((field) => {
-        const valid = field.checkValidity() && field.value.trim() !== '';
-        field.classList.toggle('invalid', !valid);
-        if (!valid) ok = false;
-      });
-      if (!ok) {
-        status.textContent = T.formError;
-        status.className = 'form-status error';
-        return;
-      }
-      const d = Object.fromEntries(new FormData(form));
-      // Le message reçu reste en français (sujet + libellés), avec la langue du visiteur indiquée.
-      const subject = `[Site${LANG === 'ar' ? ' AR' : ''}] ${d.sujet} — ${d.nom}`;
-      const body = `Nom : ${d.nom}\nOrganisation : ${d.organisation || '—'}\nCourriel : ${d.email}\n\n${d.message}`;
-      window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      status.textContent = T.formOk;
-      status.className = 'form-status success';
+
+  /* Synchronise l'état initial au chargement. */
+  applyMode(getCurrentMode());
+
+  const setStatus = (msg, kind) => {
+    if (!status) return;
+    status.textContent = msg;
+    status.className = 'form-status ' + (kind || '');
+  };
+
+  const buildPayload = () => {
+    let ok = true;
+    form.querySelectorAll('[required]').forEach((field) => {
+      if (field.closest('[hidden]')) return;
+      const valid = field.checkValidity() && field.value.trim() !== '';
+      field.classList.toggle('invalid', !valid);
+      if (!valid) ok = false;
     });
-    form.addEventListener('input', (e) => e.target.classList.remove('invalid'));
+    if (!ok) {
+      setStatus(T.formError, 'error');
+      return null;
+    }
+
+    const fd = new FormData(form);
+    const mode = getCurrentMode();
+    const nom = (fd.get('nom') || '').toString().trim();
+    const organisation = (fd.get('organisation') || '').toString().trim();
+    const metier = (fd.get('metier') || '').toString().trim();
+    const telephone = (fd.get('telephone') || '').toString().trim();
+    const email = (fd.get('email') || '').toString().trim();
+    const sujet = selectSujet && selectSujet.selectedOptions[0]
+      ? selectSujet.selectedOptions[0].textContent.trim()
+      : (fd.get('sujet') || '').toString().trim();
+    const besoins = chipInputs
+      .filter((c) => c.checked)
+      .map((c) => {
+        const chip = c.closest('.chip');
+        const span = chip && chip.querySelector('span');
+        return span ? span.textContent.trim() : c.value;
+      });
+    const message = (fd.get('message') || '').toString().trim();
+
+    const m = T.msg;
+    const modeLabel = m.modeLabels[mode];
+    const sujetObjet = mode === 'produit' && sujet ? sujet : modeLabel;
+    // Le message généré suit la langue de la page visitée avec indication d'origine.
+    const subject = `${m.prefix} ${sujetObjet} — ${nom}`;
+    const lines = [
+      `${m.nom}${m.colon}${nom}`,
+      `${m.organisation}${m.colon}${organisation || '—'}`,
+      `${m.metier}${m.colon}${metier}`,
+      `${m.telephone}${m.colon}${telephone || '—'}`,
+      `${m.email}${m.colon}${email}`,
+      `${m.demarche}${m.colon}${modeLabel}`,
+    ];
+    if (mode === 'produit' && sujet) {
+      lines.push(`${m.solution}${m.colon}${sujet}`);
+    }
+    if (mode !== 'produit' && besoins.length > 0) {
+      lines.push(`${m.priorites}${m.colon}${besoins.join(m.sep)}`);
+    }
+    lines.push('', message);
+
+    const body = lines.join('\n');
+    const whatsappText = `${subject}\n\n${body}`;
+    return { subject, body, whatsappText };
+  };
+
+  const copyToClipboard = async (text) => {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {
+        /* Bascule vers le fallback textarea ci-dessous. */
+      }
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch (_) {
+      copied = false;
+    }
+    document.body.removeChild(ta);
+    return copied;
+  };
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const payload = buildPayload();
+    if (!payload) return;
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(payload.body)}`;
+    setStatus(T.formEmailOk, 'success');
+  });
+
+  if (btnWhatsapp) {
+    btnWhatsapp.addEventListener('click', () => {
+      const payload = buildPayload();
+      if (!payload) return;
+      const url = `https://wa.me/${CONTACT_WHATSAPP}?text=${encodeURIComponent(payload.whatsappText)}`;
+      window.open(url, '_blank', 'noopener');
+      setStatus(T.formWhatsappOk, 'success');
+    });
   }
+
+  if (btnCopy) {
+    btnCopy.addEventListener('click', async () => {
+      const payload = buildPayload();
+      if (!payload) return;
+      const ok = await copyToClipboard(payload.whatsappText);
+      setStatus(ok ? T.formCopyOk : T.formCopyError, ok ? 'success' : 'error');
+    });
+  }
+
+  form.addEventListener('input', (e) => e.target.classList.remove('invalid'));
 })();
