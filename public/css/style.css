@@ -271,6 +271,11 @@ code { font-family: var(--font-mono); font-size: .92em; }
   padding: .3rem .65rem; border-radius: 6px;
   background: var(--surface-2); border: 1px solid var(--border);
 }
+.product-side .tags li {
+  font-family: var(--font-body);
+  font-size: .83rem;
+  line-height: 1.35;
+}
 
 .badge {
   display: inline-flex; align-items: center; gap: .45rem;
