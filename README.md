@@ -1,15 +1,27 @@
 # Enclume numérique — site vitrine
 
 Site statique (HTML / CSS / JavaScript, sans dépendance ni étape de build) présentant les activités
-d'Enclume numérique, ses réalisations (**TCI**, **FRIDA**, **dz-eid**, **EasyTess**), son approche sur mesure
-à partir du métier du client (dont les assistants documentaires type **Rag-Appli**) et ses garanties de protection et de cloisonnement des données.
+d'Enclume numérique, ses réalisations **classées par thème**, son approche sur mesure
+à partir du métier du client et ses garanties de protection et de cloisonnement des données.
+
+## Réalisations présentées (par thème)
+
+| Thème | Projets (dossier sous `Documents\projets`) | Ancres |
+|---|---|---|
+| 01 · Métiers réglementés | **TCI** (`tci`), **FRIDA** (`frida`) | `#theme-metiers`, `#tci`, `#frida` |
+| 02 · Documents & identité numérique | **dz-eid** (`dz-eid`), **EasyTess** (`ocr`), **Rag-Appli** (`rag`, outil interne) | `#theme-documents`, `#dz-eid`, `#easytess`, `#rag-appli` |
+| 03 · Formation & éducation par l'IA | **IA-Vous** (`ia-vous`), **PP — Prof Particulier** (`pp`) | `#theme-formation`, `#ia-vous`, `#pp` |
+
+Pour ajouter un projet : insérer un bloc `<article class="product">` dans le `theme-group` concerné des **trois** pages
+(`public/index.html`, `public/en/index.html`, `public/ar/index.html`), puis compléter l'index des thèmes, la liste
+déroulante du formulaire (`optgroup`), le pied de page et le chiffre du bandeau d'accueil.
 
 ## Structure
 
 ```
 vitrine/
 ├── public/                 # contenu du site (seul dossier servi par Nginx)
-│   ├── index.html          # page unique (hero, activités, réalisations, votre métier, protection & engagements, méthode, contact)
+│   ├── index.html          # page unique (hero, activités, réalisations par thème, votre métier, protection & engagements, méthode, contact)
 │   ├── ar/index.html       # version arabe (droite à gauche), même CSS / JS
 │   ├── en/index.html       # version anglaise (LTR), même CSS / JS
 │   ├── css/style.css       # thème « forge » responsive (LTR + RTL)
@@ -49,7 +61,7 @@ vitrine/
 
 ## Déploiement
 
-Adresse cible : **https://accueil.enclume-numerique.com/** (à côté de `tarif.` pour TCI et `frida.` pour la démo FRIDA).
+Adresse cible : **https://accueil.enclume-numerique.com/** (à côté de `tarif.` pour TCI, `frida.` pour la démo FRIDA et `ia-vous.` pour IA-Vous).
 
 1. DNS : ajouter un enregistrement `A` (ou `CNAME`) `accueil` pointant vers le serveur.
 2. Sur le VPS, première installation :
